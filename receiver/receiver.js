@@ -37,7 +37,7 @@ export class Calculator {
     divide(value) {
 
         if (value === 0) {
-            throw new Error("Division by zero");// Бросаем ошибку, чтобы остановить выполнение
+            throw new Error('Division by zero');// Бросаем ошибку, чтобы остановить выполнение
         }
         else {
             this.leftOperand = this.leftOperand / value;
@@ -48,7 +48,7 @@ export class Calculator {
     squareRoot() {
         let currentDisplay = parseFloat(this.getDisplayValue());
         if (currentDisplay < 0) {
-            throw new Error("Square root from negative value");
+            throw new Error('Square root from negative value');
         } else {
             currentDisplay = currentDisplay ** (1 / 2);
             this.setDisplayValue(currentDisplay.toString());
@@ -95,7 +95,7 @@ export class Calculator {
 
         function customNthRoot(x, n) {
             if (n === 0) {
-                throw new Error("Cannot take root of degree zero");
+                throw new Error('Cannot take root of degree zero');
             }
             if (x === 0) {
                 return 0;
@@ -105,7 +105,7 @@ export class Calculator {
             if (x < 0) {
                 // Здесь проверка: если n (степень корня) четная и x отрицательное, то бросаем ошибку
                 if (n % 2 === 0) {
-                    throw new Error("Cannot take even root of negative number");
+                    throw new Error('Cannot take even root of negative number');
                 }
                 sign = -1;
                 x = -x; // Работаем с абсолютным значением для метода Ньютона
@@ -140,7 +140,7 @@ export class Calculator {
             // Обработка случая X^(1/-|n|) = 1 / X^(1/|n|)
             if (X === 0) {
                 // 0 в отрицательной степени - это ошибка
-                throw new Error("Cannot take root of degree zero");
+                throw new Error('Cannot take root of degree zero');
             }
             const absN = -n; // Положительное значение показателя корня
             const rootOfX = customNthRoot(X, absN); // Вычисляем корень из X с положительным показателем
@@ -193,7 +193,7 @@ export class Calculator {
         let n = parseFloat(this.getDisplayValue());
 
         if (n < 0 || n % 1 !== 0) {
-            throw new Error("Factorial is only possible for positive integers");
+            throw new Error('Factorial is only possible for positive integers');
         }
         if (n === 0 || n === 1) {
             this.setDisplayValue('1');

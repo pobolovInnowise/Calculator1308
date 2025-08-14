@@ -1,5 +1,5 @@
 // --- 4. Вызывающий (Invoker): Менеджер Команд ---
-import {ClearCommand} from "../commands/commands.js";
+import {ClearCommand} from '../commands/commands.js';
 
 export class CalculatorInvoker {
     constructor(calculator) {
@@ -82,7 +82,7 @@ export class CalculatorInvoker {
         try {
             command.execute();
         } catch(e) {
-            console.log(e)
+            console.log(e);
             this.calculator.setDisplayValue('ERROR');
             this.calculator.leftOperand = 0;
             this.pendingCommand = null;
@@ -101,7 +101,7 @@ export class CalculatorInvoker {
                 this.pendingCommand.execute();
                 this.calculator.setDisplayValue(String(this.calculator.getLeftOperand()));
             } catch (e) {
-                console.log(e)
+                console.log(e);
                 this.calculator.setDisplayValue('ERROR');
                 this.calculator.leftOperand = 0;
                 this.pendingCommand = null;

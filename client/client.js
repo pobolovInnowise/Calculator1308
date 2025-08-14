@@ -1,7 +1,7 @@
 
 
-import {Calculator} from "../receiver/receiver.js";
-import {CalculatorInvoker} from "../invoker/invoker.js";
+import {Calculator} from '../receiver/receiver.js';
+import {CalculatorInvoker} from '../invoker/invoker.js';
 import {
     AddCommand, ChangeSignCommand,
     ClearCommand,
@@ -21,7 +21,7 @@ import {
     TenPowerXCommand,
     XPowerYCommand,
     XRootYCommand
-} from "../commands/commands.js";
+} from '../commands/commands.js';
 
 // Клиент: Создание и использование команд
 
@@ -99,7 +99,7 @@ themeChangeButton.addEventListener('click', ()=>{
         document.body.className = 'light';
         themeChangeButton.innerText = 'change to dark';
     }
-})
+});
 
 
 
@@ -111,8 +111,8 @@ memoryButtons.forEach((button)=>{
         const command = createCommand(commandType, calculator, 0); // Значение будет установлено позже
         invoker.processMemoryButtons(command);
         updateDisplay();
-    })
-})
+    });
+});
 
 numberButtons.forEach(button => {
     button.addEventListener('click', () => {
