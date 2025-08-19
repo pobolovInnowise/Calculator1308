@@ -10,6 +10,37 @@ export class Calculator {
         this.readyToExecuteBinaryOperation = false;
     }
 
+    processInput(type, value) {
+        let currentDisplay = this.getDisplayValue();
+
+
+        if (this.clearOnNextInput) {
+            if (type === 'dot') {
+                this.setDisplayValue('0.');
+            } else {
+                this.setDisplayValue(String(value));
+            }
+            this.clearOnNextInput = false;
+        } else {
+            if (type === 'dot') {
+                if (!this.hasDot) {
+                    this.setDisplayValue(currentDisplay + '.');
+                }
+            } else {
+                if (currentDisplay === '0' || currentDisplay === 'ERROR') {
+                    this.setDisplayValue(String(value));
+                } else {
+                    this.setDisplayValue(currentDisplay + String(value));
+                }
+            }
+        }
+
+        if(this.leftOperand !== null){
+            this.readyToExecuteBinaryOperation = true;
+        }
+
+    }
+
     roundResult(value, precision = 10) {
 
         function round(value) {                   //  вместо math.Random()

@@ -28,6 +28,9 @@ import {
 const calculator = new Calculator(); // Наш получатель
 const invoker = new CalculatorInvoker(calculator); // Наш менеджер команд
 
+// for dubug
+// let pressedBinaryOperation = '';
+
 // Функция для создания команды по её типу
 function createCommand(commandType, calcInstance, value = null) {
     switch (commandType) {
@@ -85,7 +88,10 @@ function updateDisplay() {
     // clearOnNextInput.innerText = calculator.clearOnNextInput;
     // hasDot.innerText = calculator.hasDot;
     // readyToExecuteBinaryOperation.innerText = calculator.readyToExecuteBinaryOperation;
-    // console.log(invoker.pendingCommand)
+
+    //for debug
+    // console.log(pressedBinaryOperation)
+
 }
 
 updateDisplay();
@@ -109,16 +115,17 @@ memoryButtons.forEach((button)=>{
     button.addEventListener('click',()=>{
         const commandType = button.dataset.command;
         const command = createCommand(commandType, calculator, 0); // Значение будет установлено позже
-        invoker.processMemoryButtons(command);
+        invoker.executeCommand(command);
         updateDisplay();
     });
 });
 
 numberButtons.forEach(button => {
     button.addEventListener('click', () => {
-        const inputType = button.dataset.type || 'number';
+        const inputType = button.dataset.type || 'number';  // или 'dot' или 'number'
         const inputValue = button.textContent;
-        invoker.processInput(inputType, inputValue);
+
+        calculator.processInput(inputType, inputValue);
         updateDisplay();
     });
 });
@@ -126,8 +133,43 @@ numberButtons.forEach(button => {
 binaryOperationButtons.forEach(button => {
     button.addEventListener('click', () => {
         const commandType = button.dataset.command;
+
+        //for debug
+        // pressedBinaryOperation = commandType;
+
         const command = createCommand(commandType, calculator, 0); // value будет установлено позже
-        invoker.processBinaryOperation(command);
+        // invoker.processBinaryOperation(command);
+
+        const currentInputValue = parseFloat(calculator.getDisplayValue());
+
+            if (invoker.pendingCommand && calculator.readyToExecuteBinaryOperation === true) {
+                try {
+                    // Если уже есть ожидающая команда, выполняем её с текущим введенным числом
+                   invoker.pendingCommand.value = currentInputValue; // Устанавливаем правый операнд
+                    invoker.pendingCommand.execute();
+                    calculator.setDisplayValue(String(calculator.getLeftOperand()));
+                    calculator.clearOnNextInput = true;
+                    calculator.readyToExecuteBinaryOperation = false;
+                    invoker.pendingCommand = command;
+
+                } catch(e) {
+                    console.error(e);
+                    calculator.setDisplayValue('ERROR');
+                    calculator.leftOperand = 0;
+                    invoker.pendingCommand = null;
+                    calculator.clearOnNextInput = true;
+                    calculator.readyToExecuteBinaryOperation = false;
+                    invoker.pendingCommand = null;
+                }
+            } else {
+                // Если это первая операция в цепочке, текущее значение дисплея становится левым операндом
+                calculator.leftOperand = currentInputValue;
+                // Сохраняем новую команду как ожидающую
+                invoker.pendingCommand = command;
+                calculator.readyToExecuteBinaryOperation = false;
+                calculator.clearOnNextInput = true;
+            }
+
         updateDisplay();
     });
 });
@@ -136,17 +178,39 @@ unaryOperationButtons.forEach(button => {
     button.addEventListener('click', () => {
         const commandType = button.dataset.command;
         const command = createCommand(commandType, calculator); // Унарные команды не требуют value в конструкторе
-        invoker.processUnaryOperation(command);
+        invoker.executeCommand(command);
         updateDisplay();
     });
 });
 
 equalsButton.addEventListener('click', () => {
-    invoker.processEquals();
+    // invoker.processEquals();
+    const currentInputValue = parseFloat(calculator.getDisplayValue());
+
+    if (invoker.pendingCommand) {
+        try {
+            invoker.pendingCommand.value = currentInputValue; // Устанавливаем правый операнд для ожидающей команды
+            invoker.pendingCommand.execute();
+            calculator.setDisplayValue(String(calculator.getLeftOperand()));
+        } catch (e) {
+            console.log(e);
+            calculator.setDisplayValue('ERROR');
+            calculator.leftOperand = 0;
+            invoker.pendingCommand = null;
+            calculator.clearOnNextInput = true;
+            calculator.readyToExecuteBinaryOperation = false;
+        } finally {
+            invoker.pendingCommand = null; // Очищаем ожидающую команду
+            calculator.clearOnNextInput = true;
+        }
+    }
     updateDisplay();
 });
 
 clearButton.addEventListener('click', () => {
-    invoker.processClear(); // Теперь ClearCommand создается внутри processClear()
+    // invoker.processClear(); // Теперь ClearCommand создается внутри processClear()
+    const commandType = 'clear';
+    const command = createCommand(commandType, calculator);
+    invoker.executeCommand(command);
     updateDisplay();
 });
