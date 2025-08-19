@@ -14,7 +14,7 @@ export class CalculatorInvoker {
         catch(error){
             console.error(error);
             if(command.calculator){
-                command.calculator.setDisplayValue('ERROR')
+                command.calculator.setDisplayValue('ERROR');
             }
         }
     }
